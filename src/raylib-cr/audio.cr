@@ -1,10 +1,29 @@
-@[Link("raylib")]
+{% unless flag?(:wasm_side_module) %}
+  @[Link("raylib")]
+{% end %}
 # :showdoc:
 lib RAudio
   alias AudioCallback = Proc(Void*, LibC::UInt, Nil)
 
-  {% if !flag?(:docs) %}
-  {{ run "./miniaudio_fix/ma_sizes" }}
+  {% if flag?(:wasm) || flag?(:wasm32) || flag?(:emscripten) %}
+    # Deterministic wasm32-unknown-emscripten miniaudio struct sizes (verified via emcc)
+    struct MADataConverter
+      data : StaticArray(UInt8, 240)
+    end
+
+    struct MAContext
+      data : StaticArray(UInt8, 236)
+    end
+
+    struct MADevice
+      data : StaticArray(UInt8, 3136)
+    end
+
+    struct MAMutex
+      data : StaticArray(UInt8, 24)
+    end
+  {% elsif !flag?(:docs) %}
+    {{ run "./miniaudio_fix/ma_sizes" }}
   {% else %}
     # Dummy structs for docs generation - sizes are platform-specific
     # Real sizes are auto-detected at compile time via ma_sizes.cr
@@ -35,6 +54,8 @@ lib RAudio
 
   struct AudioBuffer
     converter : MADataConverter
+    converter_residual : LibC::UChar*
+    converter_residual_count : LibC::UInt
     callback : AudioCallback
     processor : AudioProcessor*
 
@@ -42,7 +63,7 @@ lib RAudio
     pitch : LibC::Float
     pan : LibC::Float
 
-    bool : Bool
+    playing : Bool
     paused : Bool
     looping : Bool
     usage : LibC::Int
@@ -69,7 +90,7 @@ lib RAudio
     device : MADevice
     lock : MAMutex
     is_ready : Bool
-    pcm_buffer_size : UInt64 # TODO: Fix foe 32 bit, should be a `size_t`
+    pcm_buffer_size : LibC::SizeT
     pcm_buffer : Void*
   end
 
@@ -79,16 +100,10 @@ lib RAudio
     default_size : LibC::Int
   end
 
-  struct AudioDataMultiChannel
-    pool_counter : LibC::UInt
-    pool : StaticArray(AudioBuffer, 16)
-    channels : StaticArray(LibC::UInt, 16)
-  end
-
   struct AudioData
     system : AudioDataSystem
     buffer : AudioDataBuffer
-    multi_channel : AudioDataMultiChannel
+    mixed_processor : AudioProcessor*
   end
 
   struct AudioStream
@@ -119,8 +134,9 @@ lib RAudio
     AudioOGG  = 2
     AudioFLAC = 3
     AudioMP3  = 4
-    ModuleXM  = 5
-    ModuleMod = 6
+    AudioQOA  = 5
+    ModuleXM  = 6
+    ModuleMod = 7
   end
 
   fun init_audio_device = InitAudioDevice

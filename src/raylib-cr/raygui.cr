@@ -1,6 +1,8 @@
 require "./raylib"
 
-@[Link("raygui")]
+{% unless flag?(:wasm_side_module) %}
+  @[Link("raygui")]
+{% end %}
 # :showdoc:
 lib Raygui
   VERSION = "5.0"

@@ -1,6 +1,8 @@
 require "./raylib"
 
-@[Link("raylib")]
+{% unless flag?(:wasm_side_module) %}
+  @[Link("raylib")]
+{% end %}
 # :showdoc:
 lib RLGL
   # RLGL

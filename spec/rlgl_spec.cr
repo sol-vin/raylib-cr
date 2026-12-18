@@ -2,10 +2,16 @@ require "./spec_helper"
 require "../src/raylib-cr/rlgl"
 
 describe "RLGL" do
-  it "matches the render batch ABI on 64-bit platforms" do
-    sizeof(RLGL::VertexBuffer).should eq(72)
-    sizeof(RLGL::DrawCall).should eq(16)
-    sizeof(RLGL::RenderBatch).should eq(32)
+  it "matches the render batch ABI on 64-bit and 32-bit (WASM) platforms" do
+    {% if flag?(:bits64) %}
+      sizeof(RLGL::VertexBuffer).should eq(72)
+      sizeof(RLGL::DrawCall).should eq(16)
+      sizeof(RLGL::RenderBatch).should eq(32)
+    {% else %}
+      sizeof(RLGL::VertexBuffer).should eq(48)
+      sizeof(RLGL::DrawCall).should eq(16)
+      sizeof(RLGL::RenderBatch).should eq(24)
+    {% end %}
 
     vertex_buffer = RLGL::VertexBuffer.new
     render_batch = RLGL::RenderBatch.new

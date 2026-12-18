@@ -1,5 +1,4 @@
 #!/usr/bin/env crystal
-
 # This script runs at compile-time to generate Crystal struct definitions
 # with platform-specific sizes for miniaudio structs.
 #

@@ -1,15 +1,16 @@
-macro get_mouse_ray
-  get_screen_to_world_ray
-end
-
 {% if flag?(:darwin) %}
   @[Link(framework: "OpenGL")]
   @[Link(framework: "OpenAL")]
   @[Link(framework: "Cocoa")]
   @[Link(framework: "IOKit")]
   @[Link(ldflags: "-L/opt/homebrew/lib")]
+  @[Link("raylib")]
+{% elsif flag?(:wasm_side_module) %}
+{% elsif flag?(:emscripten) %}
+  @[Link(ldflags: "-lraylib -sUSE_GLFW=3")]
+{% else %}
+  @[Link("raylib")]
 {% end %}
-@[Link("raylib")]
 # :showdoc:
 lib Raylib
   # raylib header version targeted by this binding
@@ -227,7 +228,7 @@ lib Raylib
     NotAllowed   = 10
   end
 
-  enum Crixel::Gamepad::Player
+  enum GamepadPlayer
     One   = 0
     Two   = 1
     Three = 2
@@ -237,6 +238,8 @@ lib Raylib
       Raylib.gamepad_available?(self.value)
     end
   end
+
+  alias Player = GamepadPlayer
 
   enum GamepadButton
     Unknown        =  0
@@ -845,6 +848,7 @@ lib Raylib
   fun unload_shader = UnloadShader(shader : Shader)
 
   fun get_screen_to_world_ray = GetScreenToWorldRay(position : Vector2, camera : Camera) : Ray
+  fun get_mouse_ray = GetScreenToWorldRay(position : Vector2, camera : Camera) : Ray
   fun get_screen_to_world_ray_ex = GetScreenToWorldRayEx(position : Vector2, camera : Camera, width : LibC::Int, height : LibC::Int) : Ray
   fun get_world_to_screen = GetWorldToScreen(position : Vector3, camera : Camera) : Vector2
   fun get_world_to_screen_ex = GetWorldToScreenEx(position : Vector3, camera : Camera, width : LibC::Int, height : LibC::Int) : Vector2

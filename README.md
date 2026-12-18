@@ -15,6 +15,7 @@ These platforms are supported out of the box and are linked statically
 1. 64-bit Linux
 2. 64-bit Windows
 3. MacOS
+4. WebAssembly (`wasm32-unknown-emscripten` & [Wavellite](https://github.com/sol-vin/wavellite) in-browser Crystal sandbox)
 
 Hopefully soon  
  - Raspberry PI

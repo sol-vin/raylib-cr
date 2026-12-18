@@ -1,14 +1,9 @@
-cl /c lib\raylib-cr\rsrc\miniaudiohelpers\miniaudiohelpers.c
-lib miniaudiohelpers.obj
-mkdir libs
-copy miniaudiohelpers.lib libs\miniaudiohelpers.lib
-del miniaudiohelpers.obj
-del miniaudiohelpers.lib
+New-Item -ItemType Directory -Force -Path libs | Out-Null
 
 git clone --depth 1 --branch 6.0 https://github.com/raysan5/raylib
 cd raylib
 mkdir build
-cd build 
+cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_POLICY_VERSION_MINIMUM="3.5"
 cmake --build . --config Release
 copy raylib\Release\raylib.lib ..\..\libs\raylib.lib

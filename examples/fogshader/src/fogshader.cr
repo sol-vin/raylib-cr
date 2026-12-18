@@ -12,14 +12,14 @@ camera = Rl::Camera3D.new(
   up: Vec3.new(y: 1), fovy: 70.0,
   target: Vec3.new(x: 30),
   position: Vec3.new(y: 8),
-  projection: Rl::CameraProjection::Perspective)
+  projection: Rl::CameraProjection::Perspective.to_i)
 
 fog = Rl.load_shader "rsrc/shd/fog.vs", "rsrc/shd/fog.fs"
-fog_color = [1_f32, 1_f32, 1_f32, 1_f32]
+fog_color = StaticArray[1_f32, 1_f32, 1_f32, 1_f32]
 fog_density = 0.07_f32
 
-Rl.set_shader_value fog, Rl.get_shader_location(fog, "fogColor"), fog_color, Rl::ShaderUniformDataType::Vec4
-Rl.set_shader_value fog, Rl.get_shader_location(fog, "FogDensity"), pointerof(fog_density), Rl::ShaderUniformDataType::Float
+Rl.set_shader_value fog, Rl.get_shader_location(fog, "fogColor"), fog_color.to_unsafe.as(Void*), Rl::ShaderUniformDataType::Vec4
+Rl.set_shader_value fog, Rl.get_shader_location(fog, "FogDensity"), pointerof(fog_density).as(Void*), Rl::ShaderUniformDataType::Float
 
 mesh = Rl.gen_mesh_cube 2, 2, 2
 model = Rl.load_model_from_mesh mesh
@@ -34,8 +34,8 @@ view_loc = Rl.get_shader_location fog, "viewPos"
 until Rl.close_window?
   Rl.update_camera pointerof(camera), Rl::CameraMode::Orbital
 
-  pos = [camera.position.x, camera.position.y, camera.position.z]
-  Rl.set_shader_value fog, view_loc, pos, Rl::ShaderUniformDataType::Vec3
+  pos = StaticArray[camera.position.x, camera.position.y, camera.position.z]
+  Rl.set_shader_value fog, view_loc, pos.to_unsafe.as(Void*), Rl::ShaderUniformDataType::Vec3
   Rl.begin_drawing
   Rl.clear_background Rl::WHITE
   Rl.begin_mode_3d camera
