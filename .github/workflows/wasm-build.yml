@@ -12,7 +12,7 @@ jobs:
       - name: Setup Emscripten SDK
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: "3.1.74"
+          version: "6.0.12"
 
       - name: Install Crystal
         uses: crystal-lang/install-crystal@v1
@@ -20,5 +20,8 @@ jobs:
       - name: Build Raylib 6.0 & Raygui 5.0 WASM Static Archives
         run: bash ./rsrc/wasm/install.sh ./build/wasm
 
-      - name: Verify Crystal Syntax & Formatting
-        run: crystal tool format --check src spec
+      - name: Typecheck Specs & Verify Crystal Formatting
+        run: |
+          crystal build --no-codegen spec/raylib-cr_spec.cr
+          crystal build --no-codegen spec/rlgl_spec.cr
+          crystal tool format --check src spec

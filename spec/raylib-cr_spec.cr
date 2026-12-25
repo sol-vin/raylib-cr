@@ -9,8 +9,8 @@ describe "Raylib" do
       sizeof(Raylib::Model).should eq(136)
       sizeof(Raylib::ModelAnimation).should eq(48)
     {% else %}
-      sizeof(Raylib::Mesh).should eq(68)
-      sizeof(Raylib::Model).should eq(96)
+      sizeof(Raylib::Mesh).should eq(64)
+      sizeof(Raylib::Model).should eq(104)
       sizeof(Raylib::ModelAnimation).should eq(44)
     {% end %}
 
